@@ -5,8 +5,8 @@ board_height scalar) and computes the classic Tetris heuristics used
 in most hand-crafted and RL Tetris agents: column heights, hole count,
 bumpiness, and aggregate height.
 
-RAM layout (confirmed against two independent sources -- a technical
-writeup on NES Tetris internals and an existing gym-retro Tetris bot):
+RAM layout used for the supported gym-tetris NES environment and checked
+against observed board changes with verify_board_ram.py:
     - Playfield starts at CPU address 0x0400
     - Row-major, 10 columns x 20 visible rows (some extra rows above
       row 0 exist for spawn/rotation checks, but are not part of what's

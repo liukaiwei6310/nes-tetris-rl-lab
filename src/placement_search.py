@@ -263,6 +263,9 @@ def _resolve_strategy_mode(
     return strategy_mode
 
 
+# These six published Dellacherie/El-Tetris coefficients match the values in
+# yanyongyu/python-tetris (MIT); see THIRD_PARTY_NOTICES.md. The board features,
+# additional terms, and search implementation here are project-specific.
 DEFAULT_WEIGHTS = {
     "landing_height": -4.5001588,
     "eroded_piece_cells": 3.4181268,
@@ -275,8 +278,10 @@ DEFAULT_WEIGHTS = {
     "right_well_ready_rows": 0.0,
 }
 
-# Empirical next-piece transitions for the classic NES Tetris randomizer,
-# represented as counts out of 64 and indexed by the previous piece.
+# Empirical NES randomizer transition counts, represented as counts out of 64
+# and indexed by the previous piece. The table matches StackRabbit's published
+# lookup table; its upstream comment credits Adrien Wu and HydrantDude.
+# Source and attribution details: THIRD_PARTY_NOTICES.md.
 NES_PIECE_ORDER = ("T", "J", "Z", "O", "S", "L", "I")
 NES_PIECE_TRANSITIONS = {
     "T": (2, 10, 12, 10, 10, 10, 10),

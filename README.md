@@ -50,6 +50,13 @@ and fresh experiment outputs stay local and are excluded from Git.
 | `src\pretrain.py`, `src\pretrain_v2.py` | Behavior-cloning warm start; v2 can render periodic demos. |
 | `tests\test_replay_buffer.py` | Focused replay-buffer regression tests. |
 
+## Attribution and code provenance
+
+See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for the specific
+third-party algorithm data and coefficient attribution. Standard published
+methods are references and ideas, not claims that their research originated
+in this repository.
+
 ## Setup
 
 Use a virtual environment and install the dependencies:
