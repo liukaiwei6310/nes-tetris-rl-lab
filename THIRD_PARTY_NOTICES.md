@@ -11,8 +11,9 @@ every historical line.
 `src/placement_search.py` uses six coefficients that match, to the precision
 stored here, the coefficients in the `pierre_dellacherie` scoring expression
 in [`yanyongyu/python-tetris`, `pytetris/ai.py`](https://github.com/yanyongyu/python-tetris/blob/22644905bc9e94252710b85fc290950fc0c984ec/pytetris/ai.py).
-That repository identifies its license as MIT and credits CodeCreator,
-Copyright (c) 2020. This project uses the coefficient values with its own
+That repository identifies its [MIT license](https://github.com/yanyongyu/python-tetris/blob/22644905bc9e94252710b85fc290950fc0c984ec/LICENSE)
+and credits CodeCreator, Copyright (c) 2020. This project uses the
+coefficient values with its own
 board representation, feature calculations, extra features, strategy modes,
 and lookahead code. This notice makes the coefficient provenance explicit;
 the review identified the coefficient match, not a wholesale copy of that
