@@ -1,0 +1,120 @@
+{
+  "I": {
+    "0": {
+      "button": null,
+      "taps": 0,
+      "leftmost_col_at_zero_shift": 3
+    },
+    "1": {
+      "button": "A",
+      "taps": 1,
+      "leftmost_col_at_zero_shift": 5
+    }
+  },
+  "J": {
+    "0": {
+      "button": "A",
+      "taps": 2,
+      "leftmost_col_at_zero_shift": 4
+    },
+    "1": {
+      "button": "B",
+      "taps": 1,
+      "leftmost_col_at_zero_shift": 5
+    },
+    "2": {
+      "button": null,
+      "taps": 0,
+      "leftmost_col_at_zero_shift": 4
+    },
+    "3": {
+      "button": "A",
+      "taps": 1,
+      "leftmost_col_at_zero_shift": 4
+    }
+  },
+  "L": {
+    "0": {
+      "button": "B",
+      "taps": 2,
+      "leftmost_col_at_zero_shift": 4
+    },
+    "1": {
+      "button": "B",
+      "taps": 1,
+      "leftmost_col_at_zero_shift": 5
+    },
+    "2": {
+      "button": null,
+      "taps": 0,
+      "leftmost_col_at_zero_shift": 4
+    },
+    "3": {
+      "button": "A",
+      "taps": 1,
+      "leftmost_col_at_zero_shift": 4
+    }
+  },
+  "O": {
+    "0": {
+      "button": null,
+      "taps": 0,
+      "leftmost_col_at_zero_shift": 4
+    }
+  },
+  "S": {
+    "0": {
+      "button": null,
+      "taps": 0,
+      "leftmost_col_at_zero_shift": 4
+    },
+    "1": {
+      "button": "A",
+      "taps": 1,
+      "leftmost_col_at_zero_shift": 5
+    }
+  },
+  "T": {
+    "0": {
+      "button": null,
+      "taps": 0,
+      "leftmost_col_at_zero_shift": 4
+    },
+    "1": {
+      "button": "A",
+      "taps": 1,
+      "leftmost_col_at_zero_shift": 4
+    },
+    "2": {
+      "button": "A",
+      "taps": 2,
+      "leftmost_col_at_zero_shift": 4
+    },
+    "3": {
+      "button": "B",
+      "taps": 1,
+      "leftmost_col_at_zero_shift": 5
+    }
+  },
+  "Z": {
+    "0": {
+      "button": null,
+      "taps": 0,
+      "leftmost_col_at_zero_shift": 4
+    },
+    "1": {
+      "button": "A",
+      "taps": 1,
+      "leftmost_col_at_zero_shift": 5
+    }
+  },
+  "_spawn_rotation_index": {
+    "I": 0,
+    "J": 2,
+    "L": 2,
+    "O": 0,
+    "S": 0,
+    "T": 0,
+    "Z": 0
+  }
+}

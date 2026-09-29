@@ -1,0 +1,11 @@
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.bat text eol=crlf
+*.npz binary
+*.nes binary
+*.pt binary
+*.pth binary

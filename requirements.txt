@@ -1,0 +1,7 @@
+nes-py
+gym-tetris
+gymnasium
+torch
+numpy
+opencv-python
+matplotlib

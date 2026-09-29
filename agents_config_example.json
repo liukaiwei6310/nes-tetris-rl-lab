@@ -1,0 +1,26 @@
+[
+  {
+    "agent_name": "aggressive",
+    "steps": 1000000,
+    "w_score": 0.001,
+    "w_lines": 1.0,
+    "w_height": 0.2,
+    "game_over_penalty": 3.0
+  },
+  {
+    "agent_name": "cautious",
+    "steps": 1000000,
+    "w_score": 0.001,
+    "w_lines": 1.0,
+    "w_height": 2.0,
+    "game_over_penalty": 10.0
+  },
+  {
+    "agent_name": "lines_focused",
+    "steps": 1000000,
+    "w_score": 0.0005,
+    "w_lines": 3.0,
+    "w_height": 0.5,
+    "game_over_penalty": 5.0
+  }
+]

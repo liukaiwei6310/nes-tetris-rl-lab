@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+checkpoints/
+artifacts/
+*.npz
+.pytest_cache/
+.coverage
+.DS_Store
+Thumbs.db
+tetrisgym_*eval.csv
