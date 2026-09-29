@@ -52,10 +52,9 @@ and fresh experiment outputs stay local and are excluded from Git.
 
 ## Attribution and code provenance
 
-See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for the specific
-third-party algorithm data and coefficient attribution. Standard published
-methods are references and ideas, not claims that their research originated
-in this repository.
+See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for direct data and
+coefficient attribution, research citations, external design inspirations,
+dependencies, and the limits of the provenance review.
 
 ## Setup
 

@@ -241,7 +241,11 @@ def _right_well_score(heights: list[int]) -> int:
 
 
 def _right_well_ready_rows(board: list[list[int]]) -> int:
-    """Count bottom-up rows that are filled except for the rightmost well."""
+    """Count bottom-up rows filled except for the rightmost well.
+
+    The four-line readiness idea is inspired by StackRabbit; see
+    THIRD_PARTY_NOTICES.md. This feature's implementation is project-specific.
+    """
     ready_rows = 0
     for row in reversed(board):
         if row[:-1] == [1] * (BOARD_COLS - 1) and row[-1] == 0:

@@ -56,29 +56,38 @@ them in a Python mapping; it does not copy StackRabbit's search implementation.
 The upstream repository did not expose a `LICENSE` file at the time of this
 review, so this notice does not assert a license grant for upstream code.
 
-## Published algorithms and research
+## Research and project design references
 
-The following are method/design references, not claims of original research
-or copied source code:
+These sources informed algorithm choices, feature families, or comparisons.
+They are references and design inspiration, not claims that their research
+originated here. This review did not identify copied implementation code from
+these sources.
 
-- Pierre Dellacherie feature family / Tetris controller discussion:
-  Thiery and Scherrer, [*Building Controllers for Tetris*](https://hal.science/inria-00418954/).
-- The convolutional Atari DQN architecture is based on the published
-  [Mnih et al. Nature DQN work](https://doi.org/10.1038/nature14236).
-- The value/advantage network decomposition follows the published
-  [Dueling Network Architectures paper](https://proceedings.mlr.press/v48/wangf16.html).
-- Double DQN follows
-  [van Hasselt, Guez, and Silver](https://ojs.aaai.org/index.php/AAAI/article/view/10295).
-- DAgger follows
-  [Ross, Gordon, and Bagnell](https://proceedings.mlr.press/v15/ross11a.html).
-- Additional placement-agent and search design inspiration is linked in
-  `README.md`.
+| Source | Use in this project |
+| --- | --- |
+| Thiery and Scherrer, [*Building Controllers for Tetris*](https://hal.science/inria-00418954/) | Published background for the Dellacherie-style board-feature family used by the planner. |
+| Mnih et al., [Human-level control through deep reinforcement learning](https://doi.org/10.1038/nature14236) | Reference for the Nature-DQN convolutional architecture in the legacy pixel agent. |
+| Wang et al., [Dueling Network Architectures for Deep Reinforcement Learning](https://proceedings.mlr.press/v48/wangf16.html) | Reference for separating the value and advantage heads in the legacy network. |
+| van Hasselt, Guez, and Silver, [Deep Reinforcement Learning with Double Q-learning](https://ojs.aaai.org/index.php/AAAI/article/view/10295) | Reference for the Double-DQN target calculation. |
+| Ross, Gordon, and Bagnell, [A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning](https://proceedings.mlr.press/v15/ross11a.html) | Reference for the DAgger training procedure. |
+| [uvipen/Tetris-deep-Q-learning-pytorch](https://github.com/uvipen/Tetris-deep-Q-learning-pytorch) | Placement/afterstate-style Tetris agent as an implementation-design example; no source code reuse was identified. |
+| [CarsonStantonSharpless/Tetris_RL](https://github.com/CarsonStantonSharpless/Tetris_RL) | Placement-agent comparison as design/benchmarking context; its results are not treated as directly comparable. |
+| [bogdan-miron/Tetris-Research-RL-Framework](https://github.com/bogdan-miron/Tetris-Research-RL-Framework) | Legal placement-action framework as a design example; no source code reuse was identified. |
+| [jsueling/alpha-tetris](https://github.com/jsueling/alpha-tetris) | Search-heavy alternative considered during design; it is explicitly deferred, not a project implementation source. |
+| [GregoryCannon/StackRabbit](https://github.com/GregoryCannon/StackRabbit) | Besides the empirical data described above, its board-value/Tetris-readiness approach inspired the planner's separate four-line-well readiness idea. No StackRabbit search implementation was identified in this project. |
+
+The `nes-py`, `gym-tetris`, `gymnasium`, PyTorch, NumPy, OpenCV, and
+Matplotlib packages are external dependencies listed in `requirements.txt`;
+the project uses their installed APIs rather than vendoring their source.
 
 ## Scope and limits of this review
 
 The review found and documented the exact coefficient and transition-table
-matches above, checked source headers and in-repository attributions, and
-found no vendored third-party source tree. It was not an exhaustive
+matches above, checked the cited design sources and in-repository
+attributions, and found no vendored third-party source tree. A code comment in
+`src/generate_imitation_data.py` also records that its data-collection logic
+evolved from this project's earlier `watch_planner_play.py` v7 tool; those
+are project-local files, not an external source. This was not an exhaustive
 whole-internet code-similarity scan and cannot prove that no other code has
 ever appeared elsewhere. In particular, the initial repository had no
 version history predating its first GitHub commit, so historical authorship
