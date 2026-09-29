@@ -43,7 +43,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rom", required=True, help="Path to your legally obtained NES ROM")
     parser.add_argument("--checkpoint")
-    parser.add_argument("--rotation-table", default="rotation_table.json")
+    parser.add_argument(
+        "--rotation-table", default="configs\\rotation_table.json"
+    )
     parser.add_argument("--policy", choices=("candidate", "planner"), default="candidate")
     parser.add_argument("--pieces", type=int, default=100)
     parser.add_argument("--delay", type=float, default=0.025)

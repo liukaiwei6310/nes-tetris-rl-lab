@@ -51,7 +51,7 @@ class PlacementDQNTests(unittest.TestCase):
         self.assertFalse(mask[placement_action(0, 9)])
 
     def test_calibrated_inputs_rotate_release_and_shift(self):
-        with open("rotation_table.json", encoding="utf-8") as table_file:
+        with open("configs/rotation_table.json", encoding="utf-8") as table_file:
             table = {
                 key: value
                 for key, value in json.load(table_file).items()

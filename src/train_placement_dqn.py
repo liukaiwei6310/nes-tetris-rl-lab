@@ -102,7 +102,9 @@ def state_for(env, board, info):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rom", required=True)
-    parser.add_argument("--rotation-table", default="rotation_table.json")
+    parser.add_argument(
+        "--rotation-table", default="configs\\rotation_table.json"
+    )
     parser.add_argument("--agent-name", default="placement_dqn")
     parser.add_argument("--steps", type=int, default=100_000, help="piece placements")
     parser.add_argument("--buffer-size", type=int, default=100_000)

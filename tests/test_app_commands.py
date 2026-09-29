@@ -34,7 +34,7 @@ class AppCommandTests(unittest.TestCase):
             app.watch_delay = Value("0.05")
             app.watch_seed = Value("211")
             app.watch_rom = Value("")
-            app.watch_rotation_table = Value("rotation_table.json")
+            app.watch_rotation_table = Value("configs\\rotation_table.json")
 
             command = app._selected_command()
 

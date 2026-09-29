@@ -19,7 +19,9 @@ def main():
     parser.add_argument("--rom", required=True)
     parser.add_argument("--policy", choices=("planner", "dqn"), default="planner")
     parser.add_argument("--checkpoint")
-    parser.add_argument("--rotation-table", default="rotation_table.json")
+    parser.add_argument(
+        "--rotation-table", default="configs\\rotation_table.json"
+    )
     parser.add_argument("--episodes", type=int, default=3)
     parser.add_argument("--max-macro-steps", type=int, default=1200)
     parser.add_argument("--max-spawn-wait", type=int, default=120)

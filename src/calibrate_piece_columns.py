@@ -38,7 +38,7 @@ Method, per trial:
      are skipped and reported, not silently kept.
 
 Usage (PowerShell):
-    python calibrate_piece_columns.py --rom "C:\Users\liuka\Downloads\Tetris (USA).nes" --trials 300 --reset-every 12 --out calibration.csv
+    python src\calibrate_piece_columns.py --rom "C:\Users\liuka\Downloads\Tetris (USA).nes" --trials 300 --reset-every 12 --out data\calibration\piece_columns.csv
 """
 
 import argparse
@@ -120,7 +120,9 @@ def main():
     parser.add_argument("--trials", type=int, default=300)
     parser.add_argument("--reset-every", type=int, default=12,
                          help="Force env.reset() after this many trials regardless of game-over, to keep the board from clutter-drifting across a long run.")
-    parser.add_argument("--out", type=str, default="calibration.csv")
+    parser.add_argument(
+        "--out", type=str, default="data\\calibration\\piece_columns.csv"
+    )
     args = parser.parse_args()
 
     env, movement_list = build_raw_env(args.rom)

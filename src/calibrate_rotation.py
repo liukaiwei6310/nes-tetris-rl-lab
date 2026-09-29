@@ -44,7 +44,7 @@ Design notes (all learned from problems in earlier scripts' data):
      (piece, button, taps) combos get covered without depending on the RNG.
 
 Usage (PowerShell, from the project folder):
-  python calibrate_rotation.py --rom "C:\Users\liuka\Downloads\Tetris (USA).nes" --reps 3 --out rotation_calibration.csv --table-out rotation_table.json
+  python src\calibrate_rotation.py --rom "C:\Users\liuka\Downloads\Tetris (USA).nes" --reps 3 --out data\calibration\rotation.csv --table-out configs\rotation_table.json
 """
 
 import argparse
@@ -222,8 +222,12 @@ def main():
     parser.add_argument("--settle-frames", type=int, default=30, help="NOOP frames after a lock/reset before reading the new piece (covers ARE)")
     parser.add_argument("--max-settle-frames", type=int, default=300)
     parser.add_argument("--max-down-steps", type=int, default=1500, help="Soft-drop step budget per piece; low levels need 700-900+")
-    parser.add_argument("--out", type=str, default="rotation_calibration.csv")
-    parser.add_argument("--table-out", type=str, default="rotation_table.json")
+    parser.add_argument(
+        "--out", type=str, default="data\\calibration\\rotation.csv"
+    )
+    parser.add_argument(
+        "--table-out", type=str, default="configs\\rotation_table.json"
+    )
     args = parser.parse_args()
 
     env, movement_list = build_raw_env(args.rom)

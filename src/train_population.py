@@ -14,7 +14,7 @@ converted to hyphens); --rom and --checkpoint-root are supplied once
 for the whole population rather than repeated per agent.
 
 Example (PowerShell):
-    python train_population.py --config agents_config_example.json `
+    python src\train_population.py --config configs\agents_config_example.json `
         --rom "C:\roms\tetris.nes"
 
 Runs sequentially by default (safest for a single GPU). Pass
@@ -25,6 +25,7 @@ simultaneous training runs.
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -34,7 +35,14 @@ def build_command(python_exe, rom, checkpoint_root, spec):
     if "agent_name" not in spec:
         raise ValueError(f"Agent spec missing required 'agent_name': {spec}")
 
-    cmd = [python_exe, "train.py", "--rom", rom, "--checkpoint-root", checkpoint_root]
+    cmd = [
+        python_exe,
+        os.path.join("src", "train.py"),
+        "--rom",
+        rom,
+        "--checkpoint-root",
+        checkpoint_root,
+    ]
     for key, value in spec.items():
         flag = "--" + key.replace("_", "-")
         cmd.append(flag)
@@ -80,7 +88,7 @@ def main():
 
     print(f"\nAll {len(commands)} training runs finished. Compare them with:")
     names = " ".join(spec["agent_name"] for spec in specs)
-    print(f'  python play.py --compare {names} --rom "{args.rom}"')
+    print(f'  python src\\play.py --compare {names} --rom "{args.rom}"')
 
 
 if __name__ == "__main__":

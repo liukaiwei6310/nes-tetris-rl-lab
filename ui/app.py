@@ -13,7 +13,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SEEDS = "211 223 227 229 233 239 241 251 257 263"
 
 
@@ -247,7 +247,9 @@ class TetrisLabApp:
         self.watch_delay = tk.StringVar(value="0.08")
         self.watch_seed = tk.StringVar(value="211")
         self.watch_rom = tk.StringVar()
-        self.watch_rotation_table = tk.StringVar(value="rotation_table.json")
+        self.watch_rotation_table = tk.StringVar(
+            value="configs\\rotation_table.json"
+        )
         ttk.Label(tab, text="Environment").grid(row=0, column=0, sticky="w", pady=5)
         ttk.Combobox(
             tab,
@@ -356,7 +358,9 @@ class TetrisLabApp:
     def _build_nes_tab(self):
         tab = self._make_tab("NES fine-tune")
         self.nes_rom = tk.StringVar()
-        self.nes_rotation_table = tk.StringVar(value="rotation_table.json")
+        self.nes_rotation_table = tk.StringVar(
+            value="configs\\rotation_table.json"
+        )
         self.nes_name = tk.StringVar(value="nes_finetune")
         self.nes_steps = tk.StringVar(value="50000")
         self.nes_init = tk.StringVar()
@@ -769,7 +773,7 @@ class TetrisLabApp:
         python = Path(sys.executable)
         if python.name.lower() == "pythonw.exe":
             python = python.with_name("python.exe")
-        script = ROOT / arguments[0]
+        script = ROOT / "src" / arguments[0]
         command = [str(python), "-u", str(script), *arguments[1:]]
         creationflags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
         self._append_log(f"\n> {subprocess.list2cmdline(command)}\n")

@@ -15,26 +15,40 @@ The repository does **not** contain a ROM. Supply a legally obtained `.nes` file
 - The heuristic planner supplies an explicit baseline and imitation labels; DAgger adds labels on states visited by the learned policy.
 - A headless simulator supports repeatable seeded evaluation before transferring a placement checkpoint to the ROM environment.
 
+## Repository layout
+
+```text
+configs/             Runtime configuration and calibrated rotation data
+data/calibration/   Calibration measurements
+results/legacy/     Previously generated example evaluation CSVs
+src/                 Python training, environment, policy, and tooling code
+tests/               Unit and regression tests
+ui/                  Desktop control panel
+```
+
+Generated model checkpoints, large imitation datasets, virtual environments,
+and fresh experiment outputs stay local and are excluded from Git.
+
 ## Project map
 
 | File | Purpose |
 |---|---|
-| `train.py` | Train a named DQN agent and save metrics/checkpoints. |
-| `play.py` | Watch an agent or compare named checkpoints. |
-| `app.py`, `run_app.bat` | Desktop controls for placement training, imitation, candidate scoring, NES fine-tuning, and evaluation. |
-| `agent.py`, `model.py` | Double-DQN learner and dueling CNN. |
-| `replay_buffer.py` | Frame replay with reset- and ring-safe frame stacking. |
-| `wrappers.py` | Emulator compatibility, reward shaping, frame skip, and preprocessing. |
-| `board_reader.py` | Reads the visible 10x20 board from emulator RAM. |
-| `placement_search.py` | Pure heuristic tetromino placement search. |
-| `train_tetrisgym_dqn.py`, `train_tetrisgym_imitation.py` | Placement-policy training, validation, and planner distillation. |
-| `train_tetrisgym_dagger.py` | Iterative planner labeling on states visited by the learned policy. |
-| `candidate_ranker.py`, `train_tetrisgym_candidate.py` | Shared legal-afterstate scorer and iterative planner correction trainer. |
-| `evaluate_tetrisgym.py` | Paired fixed-seed benchmarks and planner-agreement diagnostics for DQN and candidate scorers. |
-| `watch_tetrisgym.py`, `watch_candidate_nes.py` | Visual watchers for the simulator and NES emulator. |
-| `generate_imitation_data.py` | Generates planner demonstrations from the wrapped environment. |
-| `pretrain.py`, `pretrain_v2.py` | Behavior-cloning warm start; v2 can render periodic demos. |
-| `test_replay_buffer.py` | Focused replay-buffer regression tests. |
+| `src\train.py` | Train a named DQN agent and save metrics/checkpoints. |
+| `src\play.py` | Watch an agent or compare named checkpoints. |
+| `ui\app.py`, `run_app.bat` | Desktop controls for placement training, imitation, candidate scoring, NES fine-tuning, and evaluation. |
+| `src\agent.py`, `src\model.py` | Double-DQN learner and dueling CNN. |
+| `src\replay_buffer.py` | Frame replay with reset- and ring-safe frame stacking. |
+| `src\wrappers.py` | Emulator compatibility, reward shaping, frame skip, and preprocessing. |
+| `src\board_reader.py` | Reads the visible 10x20 board from emulator RAM. |
+| `src\placement_search.py` | Pure heuristic tetromino placement search. |
+| `src\train_tetrisgym_dqn.py`, `src\train_tetrisgym_imitation.py` | Placement-policy training, validation, and planner distillation. |
+| `src\train_tetrisgym_dagger.py` | Iterative planner labeling on states visited by the learned policy. |
+| `src\candidate_ranker.py`, `src\train_tetrisgym_candidate.py` | Shared legal-afterstate scorer and iterative planner correction trainer. |
+| `src\evaluate_tetrisgym.py` | Paired fixed-seed benchmarks and planner-agreement diagnostics for DQN and candidate scorers. |
+| `src\watch_tetrisgym.py`, `src\watch_candidate_nes.py` | Visual watchers for the simulator and NES emulator. |
+| `src\generate_imitation_data.py` | Generates planner demonstrations from the wrapped environment. |
+| `src\pretrain.py`, `src\pretrain_v2.py` | Behavior-cloning warm start; v2 can render periodic demos. |
+| `tests\test_replay_buffer.py` | Focused replay-buffer regression tests. |
 
 ## Setup
 
@@ -46,7 +60,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Some `nes-py` / `gym-tetris` package combinations use different environment APIs; `wrappers.py` deliberately normalizes both common variants.
+Some `nes-py` / `gym-tetris` package combinations use different environment APIs; `src\wrappers.py` deliberately normalizes both common variants.
 
 Large generated demonstration arrays, virtual environments, checkpoints, and
 benchmark output are deliberately excluded from Git. The repository contains
@@ -66,7 +80,7 @@ pip install -r requirements.txt
 ## Verify the replay buffer
 
 ```powershell
-python -m unittest test_replay_buffer.py
+python -m unittest discover -s tests -t . -p "test_replay_buffer.py"
 ```
 
 Run this before creating data or beginning a long training run.
@@ -74,7 +88,7 @@ Run this before creating data or beginning a long training run.
 ## Run the desktop UI
 
 On Windows, double-click `run_app.bat`, or start it once from PowerShell with
-`.\.venv\Scripts\python.exe app.py`. The control panel can run standalone
+`.\.venv\Scripts\python.exe ui\app.py`. The control panel can run standalone
 placement-DQN training, planner imitation, candidate-afterstate scoring,
 NES fine-tuning, seeded policy benchmarks, and a visual-watch tab for the
 planner or learned checkpoints in either TetrisGYM or the NES emulator. For NES,
@@ -93,11 +107,11 @@ or not a learned checkpoint is selected.
 To watch the candidate scorer directly in NES Tetris without the desktop UI:
 
 ```powershell
-python watch_candidate_nes.py `
+python src\watch_candidate_nes.py `
   --rom "C:\path\to\your\legally-obtained\Tetris.nes" `
   --policy candidate `
   --checkpoint artifacts\checkpoints\candidate_ranker_seed17_large.pt `
-  --rotation-table rotation_table.json `
+  --rotation-table configs\rotation_table.json `
   --pieces 100
 ```
 
@@ -115,7 +129,7 @@ separate from held-out evaluation seeds. First create an imitation checkpoint
 and then evaluate it on a fixed held-out set:
 
 ```powershell
-python train_tetrisgym_imitation.py `
+python src\train_tetrisgym_imitation.py `
   --steps 20000 `
   --epochs 8 `
   --seed 17 `
@@ -125,7 +139,7 @@ python train_tetrisgym_imitation.py `
   --line-clear-weight 0.5 `
   --out artifacts\checkpoints\planner_bc.pt
 
-python evaluate_tetrisgym.py `
+python src\evaluate_tetrisgym.py `
   --seeds 211 223 227 229 233 239 241 251 257 263 `
   --checkpoint planner_bc=artifacts\checkpoints\planner_bc.pt `
   --output artifacts\eval\planner_bc.csv
@@ -185,7 +199,7 @@ shift: matching planner actions on planner states alone does not guarantee
 stable closed-loop play. Launch it from the **DAgger** tab or run:
 
 ```powershell
-python train_tetrisgym_dagger.py `
+python src\train_tetrisgym_dagger.py `
   --initial-examples 20000 `
   --rollout-steps 5000 `
   --iterations 3 `
@@ -248,9 +262,9 @@ For a simple repeatable reward ablation, train separate names with identical
 seeds and settings, changing only the reward mode:
 
 ```powershell
-python train_tetrisgym_dqn.py --agent-name clean_seed7 --seed 7 --steps 100000 --reward-mode clean --validation-seeds 17 29 41
-python train_tetrisgym_dqn.py --agent-name unshaped_seed7 --seed 7 --steps 100000 --reward-mode none --validation-seeds 17 29 41
-python train_tetrisgym_dqn.py --agent-name tetris_seed7 --seed 7 --steps 100000 --reward-mode tetris --validation-seeds 17 29 41
+python src\train_tetrisgym_dqn.py --agent-name clean_seed7 --seed 7 --steps 100000 --reward-mode clean --validation-seeds 17 29 41
+python src\train_tetrisgym_dqn.py --agent-name unshaped_seed7 --seed 7 --steps 100000 --reward-mode none --validation-seeds 17 29 41
+python src\train_tetrisgym_dqn.py --agent-name tetris_seed7 --seed 7 --steps 100000 --reward-mode tetris --validation-seeds 17 29 41
 ```
 
 Generated datasets, evaluation CSVs, and checkpoints belong under `artifacts\`
@@ -267,7 +281,7 @@ checkpoint. Benchmark it through the UI by setting **Checkpoint type** to
 **Candidate scorer**, or run:
 
 ```powershell
-python train_tetrisgym_candidate.py `
+python src\train_tetrisgym_candidate.py `
   --initial-examples 5000 `
   --rollout-steps 2500 `
   --iterations 3 `
@@ -277,12 +291,12 @@ python train_tetrisgym_candidate.py `
   --validation-seed 10000 `
   --out artifacts\checkpoints\candidate_ranker_seed17.pt
 
-python evaluate_tetrisgym.py `
+python src\evaluate_tetrisgym.py `
   --seeds 211 223 227 229 233 239 241 251 257 263 `
   --candidate-checkpoint candidate=artifacts\checkpoints\candidate_ranker_seed17.pt `
   --output artifacts\eval\candidate_ranker_seed17.csv
 
-python watch_tetrisgym.py `
+python src\watch_tetrisgym.py `
   --policy candidate `
   --checkpoint artifacts\checkpoints\candidate_ranker_seed17.pt `
   --seed 211
@@ -307,15 +321,15 @@ and its `.meta.json` sidecar.
 Existing `imitation_data.npz` files created before the replay-alignment fix should not be reused. Generate a new file:
 
 ```powershell
-python generate_imitation_data.py `
+python src\generate_imitation_data.py `
   --rom "C:\path\to\Tetris (USA).nes" `
   --num-frames 200000 `
   --out artifacts\datasets\imitation_data_fixed.npz
 ```
 
-`generate_imitation_data.py` is the legacy no-rotation generator. Use
-`generate_imitation_data_v2.py` for rotation-aware demonstrations; it uses
-`rotation_table.json`, which must be calibrated for the selected ROM.
+`src\generate_imitation_data.py` is the legacy no-rotation generator. Use
+`src\generate_imitation_data_v2.py` for rotation-aware demonstrations; it uses
+`configs\rotation_table.json`, which must be calibrated for the selected ROM.
 
 The rotation-aware planner uses adaptive placement scoring: it favors building
 a right-side four-line well while the stack is low, then switches to a
@@ -339,7 +353,7 @@ described in Thiery and Scherrer's *Building Controllers for Tetris*
 
 ### Placement-level RL
 
-`train_placement_dqn.py` is a separate board-state RL path. It chooses one
+`src\train_placement_dqn.py` is a separate board-state RL path. It chooses one
 legal `(rotation, column)` macro-action per piece, uses the RAM-derived board
 and piece preview as its state, and trains only after a placement locks.
 Variable-length actions use `gamma ** elapsed_decisions` when bootstrapping.
@@ -351,31 +365,31 @@ does not spend extra idle frames after a piece spawns, and treats a board with
 no legal placement as a terminal top-out.
 
 ```powershell
-python train_placement_dqn.py `
+python src\train_placement_dqn.py `
   --agent-name placement_trial `
   --rom "C:\path\to\Tetris (USA).nes" `
-  --rotation-table rotation_table.json `
+  --rotation-table configs\rotation_table.json `
   --steps 50000
 ```
 
-The legacy `train.py` pixel-based DQN remains available; its checkpoints are
+The legacy `src\train.py` pixel-based DQN remains available; its checkpoints are
 not compatible with this placement-action model.
 
 ### Standalone TetrisGYM mode
 
-If you do not want to use the NES ROM, `tetrisgym_env.py` provides a
+If you do not want to use the NES ROM, `src\tetrisgym_env.py` provides a
 TetrisGYM-style placement environment. It uses the same RAM-free board state
 and masked `(rotation, column)` actions, but applies placements directly to a
 NumPy board. Train it with:
 
 ```powershell
-python train_tetrisgym_dqn.py `
+python src\train_tetrisgym_dqn.py `
   --agent-name tetrisgym_run1 `
   --steps 50000
 ```
 
 This checkpoint is separate from both the pixel DQN and the NES placement DQN.
-It does not require `--rom` or `rotation_table.json`.
+It does not require `--rom` or `configs\rotation_table.json`.
 Its reward includes line-clear credit and board-quality potential shaping
 based on height, holes, bumpiness, and closed pockets.
 
@@ -394,7 +408,7 @@ along with the current piece. Actions remain legal-placement choices and the
 environment's normal terminal behavior is unchanged. For example:
 
 ```powershell
-python train_tetrisgym_dqn.py `
+python src\train_tetrisgym_dqn.py `
   --agent-name low_stack_curriculum `
   --steps 50000 `
   --seed 17 `
@@ -406,7 +420,7 @@ python train_tetrisgym_dqn.py `
 ```
 
 Evaluate under the same seed-generation and reward settings with
-`evaluate_tetrisgym.py --elevation-limit 8 --elevation-seed-attempts 128
+`src\evaluate_tetrisgym.py --elevation-limit 8 --elevation-seed-attempts 128
 --ideal-reward-weight 0.5 --elevation-penalty 1.0 --elevation-lookahead-width
 3`. Its CSV includes both the requested reset seed and the accepted scenario
 seed/piece triplet for reproduction.
@@ -429,7 +443,7 @@ early exploration and linearly fade out over 5,000 steps; tune these with
 `--puzzle-expert-probability` and `--puzzle-expert-decay-steps`:
 
 ```powershell
-python train_tetrisgym_dqn.py `
+python src\train_tetrisgym_dqn.py `
   --agent-name three_piece_clear `
   --steps 50000 `
   --seed 17 `
@@ -442,7 +456,7 @@ puzzle. Compare policies on reproducible puzzle trials and report full-clear
 rates with:
 
 ```powershell
-python evaluate_tetrisgym.py `
+python src\evaluate_tetrisgym.py `
   --three-piece-clear `
   --seeds 0 1 2 3 4 5 6 7 8 9 `
   --checkpoint three_piece=checkpoints\three_piece_clear\placement_final.pt
@@ -451,7 +465,7 @@ python evaluate_tetrisgym.py `
 To watch the agent and hot-reload checkpoints while it learns:
 
 ```powershell
-python watch_tetrisgym.py `
+python src\watch_tetrisgym.py `
   --policy dqn `
   --watch-checkpoint-dir checkpoints\three_piece_clear `
   --episodes 0 `
@@ -472,15 +486,15 @@ Recommended workflow:
 
 ```powershell
 # Pretrain a common placement policy without the ROM
-python train_tetrisgym_dqn.py `
+python src\train_tetrisgym_dqn.py `
   --agent-name shared_pretrain `
   --steps 100000
 
 # Fine-tune that same policy on the real NES environment
-python train_placement_dqn.py `
+python src\train_placement_dqn.py `
   --agent-name shared_nes `
   --rom "C:\path\to\Tetris (USA).nes" `
-  --rotation-table rotation_table.json `
+  --rotation-table configs\rotation_table.json `
   --init-checkpoint checkpoints\shared_pretrain\placement_final.pt `
   --steps 50000
 ```
@@ -494,7 +508,7 @@ cannot be expected to be optimal in both domains without alternating training.
 Watch a trained checkpoint:
 
 ```powershell
-python watch_tetrisgym.py `
+python src\watch_tetrisgym.py `
   --checkpoint checkpoints\tetrisgym_run1\placement_final.pt `
   --episodes 3
 ```
@@ -505,7 +519,7 @@ it keeps playing continuously, shows the current DQN action/reward and the
 three-piece preview, and draws the elevation limit when enabled:
 
 ```powershell
-python watch_tetrisgym.py `
+python src\watch_tetrisgym.py `
   --policy dqn `
   --watch-checkpoint-dir checkpoints\low_stack_curriculum `
   --episodes 0 `
@@ -522,7 +536,7 @@ Compare policies on repeatable piece sequences (defaults to seeds `0` through
 `9`), including random-legal and heuristic baselines:
 
 ```powershell
-python evaluate_tetrisgym.py `
+python src\evaluate_tetrisgym.py `
   --seeds 10 20 30 40 50 `
   --checkpoint gym_run1=checkpoints\tetrisgym_run1\placement_final.pt `
   --checkpoint shared=checkpoints\shared_pretrain\placement_final.pt
@@ -536,13 +550,13 @@ the default. To train from demonstrations generated by the updated planner,
 create a fresh dataset rather than reusing older planner data:
 
 ```powershell
-python generate_imitation_data_v2.py `
+python src\generate_imitation_data_v2.py `
   --rom "C:\path\to\Tetris (USA).nes" `
-  --rotation-table rotation_table.json `
+  --rotation-table configs\rotation_table.json `
   --num-frames 200000 `
   --out artifacts\datasets\imitation_dellacherie.npz
 
-python pretrain_v2.py `
+python src\pretrain_v2.py `
   --data artifacts\datasets\imitation_dellacherie.npz `
   --out artifacts\checkpoints\imitation_dellacherie.pt `
   --steps 20000
@@ -554,12 +568,12 @@ For the placement-level model, first imitate the strong board-state planner in
 the standalone TetrisGYM environment, then fine-tune with Double DQN:
 
 ```powershell
-python train_tetrisgym_imitation.py `
+python src\train_tetrisgym_imitation.py `
   --steps 20000 `
   --epochs 8 `
   --out checkpoints\tetrisgym_imitation\placement_final.pt
 
-python train_tetrisgym_dqn.py `
+python src\train_tetrisgym_dqn.py `
   --agent-name tetrisgym_imitation_finetune `
   --steps 100000 `
   --init-checkpoint checkpoints\tetrisgym_imitation\placement_final.pt
@@ -567,15 +581,15 @@ python train_tetrisgym_dqn.py `
 
 The imitation stage uses the same state encoding, 40 placement actions, and
 legal-action masks as both Gym and NES. Its checkpoint can therefore also be
-used to initialize `train_placement_dqn.py` for NES fine-tuning.
+used to initialize `src\train_placement_dqn.py` for NES fine-tuning.
 
 ```powershell
-python pretrain_v2.py `
+python src\pretrain_v2.py `
   --data artifacts\datasets\imitation_dellacherie.npz `
   --out artifacts\checkpoints\imitation_dellacherie.pt `
   --steps 20000
 
-python train.py `
+python src\train.py `
   --agent-name imitation_dellacherie_finetune `
   --rom "C:\path\to\Tetris (USA).nes" `
   --init-checkpoint checkpoints\imitation_dellacherie.pt `
@@ -606,7 +620,7 @@ for a vertical I piece, while penalizing wells deeper than four cells. Start
 with a separate agent name and compare it against `clean`:
 
 ```powershell
-python train.py --agent-name tetris_bias_1 --rom "C:\path\to\Tetris (USA).nes" --strategy-mode tetris --steps 2000000
+python src\train.py --agent-name tetris_bias_1 --rom "C:\path\to\Tetris (USA).nes" --strategy-mode tetris --steps 2000000
 ```
 
 Set `--strategy-mode none` or `--strategy-bias 0` for an unshaped baseline.
@@ -618,16 +632,16 @@ substantially outperformed the learned checkpoints in seeded evaluation. To
 watch it play:
 
 ```powershell
-python watch_placement_nes.py `
+python src\watch_placement_nes.py `
   --rom "C:\path\to\Tetris (USA).nes"
 ```
 
 To watch a learned placement-DQN checkpoint instead, pass
 `--policy dqn --checkpoint checkpoints\placement_run3\placement_final.pt`.
-This is distinct from the original pixel/action DQN used by `play.py`. Close
+This is distinct from the original pixel/action DQN used by `src\play.py`. Close
 the game window or press Ctrl+C in the terminal to stop.
 
-Likewise, `watch_tetrisgym.py` defaults to the planner; use
+Likewise, `src\watch_tetrisgym.py` defaults to the planner; use
 `--policy dqn --checkpoint <path>` to watch a learned Gym checkpoint. The
 seeded evaluator includes both the one-step heuristic and full lookahead
 planner so improvements can be compared reproducibly.
@@ -635,7 +649,7 @@ planner so improvements can be compared reproducibly.
 Named-agent playback defaults to the newest numbered checkpoint, avoiding an older `dqn_final.pt` from a previous interrupted or reused run:
 
 ```powershell
-python play.py --agent-name real_run_2 --rom "C:\path\to\Tetris (USA).nes"
+python src\play.py --agent-name real_run_2 --rom "C:\path\to\Tetris (USA).nes"
 ```
 
 Use `--which final` only when you specifically want `dqn_final.pt`.
@@ -646,13 +660,13 @@ Use the dedicated watcher to open a visual game window. With no agent name it
 selects the newest registered agent and its newest numbered checkpoint:
 
 ```powershell
-python watch.py --rom "C:\path\to\Tetris (USA).nes"
+python src\watch.py --rom "C:\path\to\Tetris (USA).nes"
 ```
 
 To watch a specific model instead:
 
 ```powershell
-python watch.py --agent-name real_run_2 --rom "C:\path\to\Tetris (USA).nes" --episodes 10
+python src\watch.py --agent-name real_run_2 --rom "C:\path\to\Tetris (USA).nes" --episodes 10
 ```
 
 Press `Ctrl+C` in the terminal to stop the viewer.

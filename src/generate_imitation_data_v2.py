@@ -30,7 +30,7 @@ Every decision is stored, including ARE and release NOOPs, because
 ReplayBuffer rebuilds 4-frame stacks from consecutive entries.
 
 Usage (PowerShell, from the project folder):
-  python generate_imitation_data_v2.py --rom "C:\Users\liuka\Downloads\Tetris (USA).nes" --rotation-table rotation_table.json --num-frames 200000 --out imitation_data_v2.npz
+  python src\generate_imitation_data_v2.py --rom "C:\Users\liuka\Downloads\Tetris (USA).nes" --rotation-table configs\rotation_table.json --num-frames 200000 --out artifacts\datasets\imitation_data_v2.npz
 """
 
 import argparse
@@ -172,7 +172,11 @@ class PieceDriver:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rom", type=str, required=True)
-    parser.add_argument("--rotation-table", type=str, default="rotation_table.json")
+    parser.add_argument(
+        "--rotation-table",
+        type=str,
+        default="configs\\rotation_table.json",
+    )
     parser.add_argument("--num-frames", type=int, default=200_000)
     parser.add_argument("--frame-skip", type=int, default=4)
     parser.add_argument("--out", type=str, default="artifacts\\datasets\\imitation_data_v2.npz")
