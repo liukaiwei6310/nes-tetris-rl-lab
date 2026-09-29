@@ -126,6 +126,50 @@ def policy_for(ranker, env):
     return choose
 
 
+def save_checkpoint(ranker, path):
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    temporary = f"{path}.tmp"
+    try:
+        ranker.save(temporary)
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.remove(temporary)
+
+
+def write_diagnostics(
+    path,
+    args,
+    started,
+    initial_collection_seconds,
+    history,
+    best_iteration,
+    best_score,
+    validation_seeds,
+):
+    with open(path, "w", encoding="utf-8") as output:
+        json.dump(
+            {
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "python_version": platform.python_version(),
+                "numpy_version": np.__version__,
+                "torch_version": torch.__version__,
+                "source_fingerprint": source_fingerprint(),
+                "arguments": vars(args),
+                "initial_collection_seconds": initial_collection_seconds,
+                "total_seconds": time.perf_counter() - started,
+                "best_iteration": best_iteration,
+                "best_validation": best_score,
+                "validation_seeds": validation_seeds,
+                "history": history,
+            },
+            output,
+            indent=2,
+        )
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--initial-examples", type=int, default=10_000)
@@ -139,6 +183,18 @@ def main():
     parser.add_argument("--validation-games", type=int, default=10)
     parser.add_argument("--max-steps", type=int, default=500)
     parser.add_argument("--out", default="artifacts\\checkpoints\\candidate_ranker.pt")
+    parser.add_argument("--resume", help="Continue from a candidate-ranker checkpoint")
+    parser.add_argument(
+        "--time-limit-hours",
+        type=float,
+        help="Stop after the current complete iteration once this wall-clock budget expires",
+    )
+    parser.add_argument(
+        "--max-training-examples",
+        type=int,
+        default=100_000,
+        help="Retain only the most recent examples to bound memory (default: 100000)",
+    )
     args = parser.parse_args()
     positive = (
         args.initial_examples,
@@ -148,11 +204,14 @@ def main():
         args.batch_size,
         args.validation_games,
         args.max_steps,
+        args.max_training_examples,
     )
     if min(positive) < 1:
         parser.error("all example counts, epochs, games, and step limits must be positive")
     if not 0 <= args.rollout_epsilon <= 1:
         parser.error("rollout-epsilon must be between 0 and 1")
+    if args.time_limit_hours is not None and args.time_limit_hours <= 0:
+        parser.error("time-limit-hours must be positive")
     training_seeds = set(range(args.seed, args.seed + args.iterations + 1))
     validation_seeds = set(
         range(args.validation_seed, args.validation_seed + args.validation_games)
@@ -164,17 +223,76 @@ def main():
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
     ranker = CandidateRanker(device="cpu")
+    if args.resume:
+        ranker.load(args.resume)
+        print(f"[candidate] resumed checkpoint {args.resume}")
     started = time.perf_counter()
 
     data_started = time.perf_counter()
-    print(f"[candidate] collecting {args.initial_examples} planner states")
-    features, masks, targets = collect_labels(args.initial_examples, args.seed)
+    print(
+        f"[candidate] collecting {args.initial_examples} planner-labeled "
+        "learner-visited states"
+    )
+    features, masks, targets = collect_labels(
+        args.initial_examples,
+        args.seed,
+        ranker=ranker,
+        epsilon=args.rollout_epsilon,
+    )
     initial_collection_seconds = time.perf_counter() - data_started
     validation_env = TetrisGym(max_steps=args.max_steps)
     best_score = None
     best_iteration = None
     history = []
     validation_seeds = sorted(validation_seeds)
+
+    baseline_started = time.perf_counter()
+    baseline_rows = [
+        evaluate_policy(
+            validation_env,
+            policy_for(ranker, validation_env),
+            seed,
+            args.max_steps,
+            compare_to_planner=True,
+        )
+        for seed in validation_seeds
+    ]
+    best_score = (
+        float(np.mean([row["lines"] for row in baseline_rows])),
+        float(np.mean([row["placements"] for row in baseline_rows])),
+    )
+    baseline_result = {
+        "iteration": "resume_baseline",
+        "examples": len(targets),
+        "validation_avg_lines": best_score[0],
+        "validation_avg_placements": best_score[1],
+        "validation_top_out_rate": float(
+            np.mean([row["top_out"] for row in baseline_rows])
+        ),
+        "planner_agreement": float(
+            np.mean([row["planner_action_agreement"] for row in baseline_rows])
+        ),
+        "validation_seconds": time.perf_counter() - baseline_started,
+    }
+    history.append(baseline_result)
+    save_checkpoint(ranker, args.out)
+    print(
+        f"[candidate] resume baseline lines={best_score[0]:.2f} "
+        f"placements={best_score[1]:.1f} "
+        f"planner_agreement={baseline_result['planner_agreement']:.1%}"
+    )
+    latest_path = f"{args.out}.latest"
+    diagnostics_path = f"{args.out}.diagnostics.json"
+    write_diagnostics(
+        diagnostics_path,
+        args,
+        started,
+        initial_collection_seconds,
+        history,
+        best_iteration,
+        best_score,
+        validation_seeds,
+    )
 
     for iteration in range(args.iterations + 1):
         iteration_started = time.perf_counter()
@@ -219,23 +337,32 @@ def main():
             f"top_out_rate={result['validation_top_out_rate']:.1%} "
             f"planner_agreement={result['planner_agreement']:.1%}"
         )
+        save_checkpoint(ranker, latest_path)
         if best_score is None or score > best_score:
             best_score = score
             best_iteration = iteration
-            directory = os.path.dirname(args.out)
-            if directory:
-                os.makedirs(directory, exist_ok=True)
-            temporary = f"{args.out}.tmp"
-            try:
-                ranker.save(temporary)
-                os.replace(temporary, args.out)
-            finally:
-                if os.path.exists(temporary):
-                    os.remove(temporary)
+            save_checkpoint(ranker, args.out)
             print(f"[candidate] saved best checkpoint {args.out}")
 
+        result["iteration_seconds"] = time.perf_counter() - iteration_started
+        write_diagnostics(
+            diagnostics_path,
+            args,
+            started,
+            initial_collection_seconds,
+            history,
+            best_iteration,
+            best_score,
+            validation_seeds,
+        )
+        if (
+            args.time_limit_hours is not None
+            and time.perf_counter() - started >= args.time_limit_hours * 3600
+        ):
+            print("[candidate] time limit reached; stopping after completed iteration")
+            break
+
         if iteration == args.iterations:
-            result["iteration_seconds"] = time.perf_counter() - iteration_started
             break
         rollout_started = time.perf_counter()
         new_data = collect_labels(
@@ -247,31 +374,31 @@ def main():
         features = np.concatenate((features, new_data[0]))
         masks = np.concatenate((masks, new_data[1]))
         targets = np.concatenate((targets, new_data[2]))
+        if len(targets) > args.max_training_examples:
+            features = features[-args.max_training_examples :]
+            masks = masks[-args.max_training_examples :]
+            targets = targets[-args.max_training_examples :]
         result["rollout_seconds"] = time.perf_counter() - rollout_started
         result["iteration_seconds"] = time.perf_counter() - iteration_started
         print(f"[candidate] added {len(new_data[2])} learner-visited states")
+        if (
+            args.time_limit_hours is not None
+            and time.perf_counter() - started >= args.time_limit_hours * 3600
+        ):
+            print("[candidate] time limit reached; stopping after completed rollout")
+            break
 
-    metadata_path = f"{args.out}.diagnostics.json"
-    with open(metadata_path, "w", encoding="utf-8") as output:
-        json.dump(
-            {
-                "created_at": datetime.now(timezone.utc).isoformat(),
-                "python_version": platform.python_version(),
-                "numpy_version": np.__version__,
-                "torch_version": torch.__version__,
-                "source_fingerprint": source_fingerprint(),
-                "arguments": vars(args),
-                "initial_collection_seconds": initial_collection_seconds,
-                "total_seconds": time.perf_counter() - started,
-                "best_iteration": best_iteration,
-                "best_validation": best_score,
-                "validation_seeds": validation_seeds,
-                "history": history,
-            },
-            output,
-            indent=2,
-        )
-    print(f"[candidate] saved diagnostics to {metadata_path}")
+    write_diagnostics(
+        diagnostics_path,
+        args,
+        started,
+        initial_collection_seconds,
+        history,
+        best_iteration,
+        best_score,
+        validation_seeds,
+    )
+    print(f"[candidate] saved diagnostics to {diagnostics_path}")
 
 
 if __name__ == "__main__":

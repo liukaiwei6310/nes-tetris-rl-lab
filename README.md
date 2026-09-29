@@ -308,6 +308,12 @@ python src\watch_tetrisgym.py `
   --seed 211
 ```
 
+For longer runs, continue from an existing ranker with `--resume <checkpoint>`,
+set a wall-clock budget with `--time-limit-hours <hours>`, and bound retained
+training data with `--max-training-examples <count>`. The requested output path
+stores the best checkpoint by validation performance; `<output>.latest` stores
+the latest iteration separately, and diagnostics are written beside them.
+
 The candidate model began as an experiment; the larger run below is now
 approximately at planner parity on held-out simulator seeds. Keep the
 lookahead planner as the reference baseline when comparing future models.
@@ -321,6 +327,17 @@ the paired mean difference was -0.1 lines (95% bootstrap interval -1.1 to
 test, not evidence of parity with human players or NES hardware. The CSV and
 metadata are in `artifacts\eval\candidate_ranker_seed17_large_heldout.csv`
 and its `.meta.json` sidecar.
+
+An additional 7-hour continuation from that checkpoint completed 103
+planner-correction iterations, with a 100,000-example rolling training set.
+On a separate ten-seed test (62000-62009), the best validation checkpoint
+averaged 197.7 lines and 500 placements with no top-outs, versus 198.3 lines
+for the lookahead planner; paired mean difference was -0.6 lines (95%
+bootstrap interval -1.3 to 0.0), with 84.6% planner-action agreement. This
+did not establish a meaningful improvement over the earlier checkpoint. Use
+`artifacts\checkpoints\candidate_ranker_overnight_20260928.pt` (the best
+checkpoint), not its `.latest` companion, which did worse on the fresh test.
+The evaluation is in `artifacts\eval\candidate_ranker_overnight_heldout.csv`.
 
 ## Generate fresh imitation data
 
